@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BEE SmartMatrix | by SAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --c-bg:#050a14;
+  --c-surface:#0a1628;
+  --c-surface2:#0f1f3a;
+  --c-cyan:#00f5ff;
+  --c-pink:#ff0090;
+  --c-gold:#ffd700;
+  --c-green:#00ff88;
+  --c-purple:#b400ff;
+  --c-text:#e0f0ff;
+  --c-muted:#5a7a9a;
+  --c-border:rgba(0,245,255,0.25);
+  --c-glow:0 0 20px rgba(0,245,255,0.5),0 0 60px rgba(0,245,255,0.15);
+  --c-glow-pink:0 0 20px rgba(255,0,144,0.5),0 0 60px rgba(255,0,144,0.15);
+  --c-glow-gold:0 0 20px rgba(255,215,0,0.4),0 0 40px rgba(255,215,0,0.1);
+  --radius:12px;
+  --transition:0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.light-mode{
+  --c-bg:#f0f4ff;
+  --c-surface:#ffffff;
+  --c-surface2:#e8f0ff;
+  --c-cyan:#006bcc;
+  --c-pink:#cc0066;
+  --c-gold:#b8860b;
+  --c-green:#006633;
+  --c-purple:#7700cc;
+  --c-text:#0a1628;
+  --c-muted:#5a6a8a;
+  --c-border:rgba(0,107,204,0.3);
+  --c-glow:0 0 15px rgba(0,107,204,0.3),0 2px 8px rgba(0,107,204,0.15);
+  --c-glow-pink:0 0 15px rgba(204,0,102,0.3),0 2px 8px rgba(204,0,102,0.15);
+  --c-glow-gold:0 0 15px rgba(184,134,11,0.3),0 2px 8px rgba(184,134,11,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Rajdhani',sans-serif;
+  background:var(--c-bg);
+  color:var(--c-text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+}
+
+/* ── MATRIX BG ── */
+#matrix-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;opacity:0.07;pointer-events:none;
+}
+.light-mode #matrix-canvas{opacity:0.03;}
+.bg-grid{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+.light-mode .bg-grid{
+  background-image:
+    linear-gradient(rgba(0,107,204,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,107,204,0.05) 1px,transparent 1px);
+}
+.content{position:relative;z-index:1;}
+
+/* ── HEADER ── */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(5,10,20,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--c-border);
+  padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background var(--transition);
+}
+.light-mode header{background:rgba(240,244,255,0.9);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{
+  width:42px;height:42px;
+  background:linear-gradient(135deg,var(--c-cyan),var(--c-purple));
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:14px;
+  color:#fff;box-shadow:var(--c-glow);
+  animation:pulse-logo 3s infinite;
+}
+@keyframes pulse-logo{
+  0%,100%{box-shadow:var(--c-glow);}
+  50%{box-shadow:0 0 30px rgba(0,245,255,0.7),0 0 80px rgba(0,245,255,0.2);}
+}
+.light-mode .logo-icon{animation:none;box-shadow:var(--c-glow);}
+.logo-text{
+  font-family:'Orbitron',sans-serif;font-weight:700;font-size:18px;
+  background:linear-gradient(90deg,var(--c-cyan),var(--c-pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-sub{font-size:11px;color:var(--c-muted);font-family:'Share Tech Mono',monospace;letter-spacing:2px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.owner-badge{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--c-gold);
+  border:1px solid var(--c-gold);
+  padding:3px 10px;border-radius:20px;
+  box-shadow:var(--c-glow-gold);
+  letter-spacing:1px;
+}
+.theme-btn{
+  background:none;border:1px solid var(--c-border);
+  color:var(--c-text);cursor:pointer;
+  padding:6px 14px;border-radius:20px;
+  font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;
+  transition:all var(--transition);
+  display:flex;align-items:center;gap:6px;
+}
+.theme-btn:hover{border-color:var(--c-cyan);box-shadow:var(--c-glow);color:var(--c-cyan);}
+
+/* ── MAIN ── */
+main{
+  max-width:900px;margin:0 auto;
+  padding:40px 20px 80px;
+}
+
+/* ── SCREEN SYSTEM ── */
+.screen{display:none;}
+.screen.active{display:block;animation:fadeUp 0.5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO / HOME ── */
+.hero{text-align:center;padding:40px 0;}
+.hero-badge{
+  display:inline-block;
+  font-family:'Share Tech Mono',monospace;font-size:12px;
+  color:var(--c-cyan);
+  border:1px solid var(--c-cyan);
+  padding:5px 18px;border-radius:30px;
+  margin-bottom:24px;
+  box-shadow:var(--c-glow);
+  letter-spacing:3px;animation:blink-badge 4s infinite;
+}
+@keyframes blink-badge{0%,90%,100%{opacity:1;}95%{opacity:0.3;}}
+.hero h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(28px,6vw,56px);font-weight:900;
+  line-height:1.1;margin-bottom:16px;
+  background:linear-gradient(135deg,var(--c-cyan) 0%,var(--c-pink) 50%,var(--c-gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 20px rgba(0,245,255,0.3));
+}
+.hero p{
+  color:var(--c-muted);font-size:16px;max-width:560px;
+  margin:0 auto 40px;line-height:1.6;font-weight:500;
+}
+.stats-row{
+  display:flex;justify-content:center;gap:24px;flex-wrap:wrap;
+  margin-bottom:48px;
+}
+.stat-card{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:var(--radius);
+  padding:20px 28px;text-align:center;
+  min-width:130px;
+  transition:all var(--transition);
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c-cyan),transparent);
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--c-glow);border-color:var(--c-cyan);}
+.stat-num{
+  font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;
+  color:var(--c-cyan);
+}
+.stat-label{font-size:12px;color:var(--c-muted);margin-top:4px;letter-spacing:1px;}
+
+/* ── CONFIG PANEL ── */
+.config-panel{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  padding:40px;
+  max-width:540px;margin:0 auto;
+  position:relative;overflow:hidden;
+  box-shadow:var(--c-glow);
+}
+.config-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--c-cyan),var(--c-pink),var(--c-gold));
+}
+.config-panel::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at top center,rgba(0,245,255,0.04) 0%,transparent 70%);
+  pointer-events:none;
+}
+.panel-title{
+  font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;
+  color:var(--c-cyan);margin-bottom:8px;
+}
+.panel-sub{font-size:13px;color:var(--c-muted);margin-bottom:28px;}
+.form-group{margin-bottom:24px;}
+.form-label{
+  display:block;font-size:13px;font-weight:600;
+  color:var(--c-muted);letter-spacing:1px;
+  margin-bottom:10px;text-transform:uppercase;
+  font-family:'Share Tech Mono',monospace;
+}
+.slider-wrapper{position:relative;}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:6px;
+  background:var(--c-surface2);border-radius:3px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;
+  background:linear-gradient(135deg,var(--c-cyan),var(--c-purple));
+  border-radius:50%;cursor:pointer;
+  box-shadow:0 0 10px var(--c-cyan);
+  transition:transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:3px;
+}
+.slider-value{
+  position:absolute;right:0;top:-8px;
+  font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;
+  color:var(--c-cyan);
+}
+.slider-labels{
+  display:flex;justify-content:space-between;
+  font-size:11px;color:var(--c-muted);margin-top:6px;
+  font-family:'Share Tech Mono',monospace;
+}
+.radio-group{display:flex;gap:12px;flex-wrap:wrap;}
+.radio-opt{
+  flex:1;min-width:100px;
+  background:var(--c-surface2);
+  border:2px solid var(--c-border);
+  border-radius:10px;padding:12px;cursor:pointer;
+  transition:all var(--transition);text-align:center;
+  position:relative;
+}
+.radio-opt input{position:absolute;opacity:0;}
+.radio-opt.selected{border-color:var(--c-cyan);box-shadow:var(--c-glow);background:rgba(0,245,255,0.06);}
+.radio-opt .opt-icon{font-size:22px;margin-bottom:4px;}
+.radio-opt .opt-label{font-size:13px;font-weight:600;color:var(--c-text);}
+.radio-opt .opt-sub{font-size:11px;color:var(--c-muted);}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 32px;border-radius:10px;
+  font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;border:none;
+  transition:all var(--transition);
+  letter-spacing:1px;position:relative;overflow:hidden;
+  text-transform:uppercase;
+}
+.btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0;transition:opacity var(--transition);
+}
+.btn:hover::before{opacity:1;}
+.btn-primary{
+  background:linear-gradient(135deg,var(--c-cyan),var(--c-purple));
+  color:#fff;box-shadow:var(--c-glow);
+  width:100%;font-size:14px;padding:16px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,245,255,0.6),0 0 80px rgba(0,245,255,0.2);}
+.btn-primary:active{transform:translateY(0);}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--c-border);
+  color:var(--c-muted);
+  padding:10px 20px;font-size:12px;
+}
+.btn-ghost:hover{border-color:var(--c-cyan);color:var(--c-cyan);box-shadow:var(--c-glow);}
+.btn-danger{
+  background:linear-gradient(135deg,var(--c-pink),var(--c-purple));
+  color:#fff;box-shadow:var(--c-glow-pink);
+}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(255,0,144,0.6);}
+.btn-success{
+  background:linear-gradient(135deg,var(--c-green),var(--c-cyan));
+  color:#000;
+}
+.btn-success:hover{transform:translateY(-2px);}
+
+/* ── QUIZ SCREEN ── */
+.quiz-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:12px;
+}
+.quiz-meta{
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  color:var(--c-muted);
+}
+.quiz-meta span{color:var(--c-cyan);}
+.timer{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;
+  color:var(--c-gold);
+  background:var(--c-surface);
+  border:1px solid var(--c-gold);
+  padding:8px 18px;border-radius:8px;
+  box-shadow:var(--c-glow-gold);
+}
+.timer.warning{color:var(--c-pink);border-color:var(--c-pink);box-shadow:var(--c-glow-pink);animation:timer-pulse 1s infinite;}
+@keyframes timer-pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+.progress-bar-wrap{
+  width:100%;background:var(--c-surface2);
+  border-radius:4px;height:6px;margin-bottom:28px;
+  overflow:hidden;
+}
+.progress-bar{
+  height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--c-cyan),var(--c-pink));
+  transition:width 0.5s ease;box-shadow:0 0 10px var(--c-cyan);
+}
+
+/* ── QUESTION CARD ── */
+.q-card{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  padding:32px;
+  position:relative;overflow:hidden;
+  animation:cardIn 0.4s ease both;
+  box-shadow:0 4px 40px rgba(0,0,0,0.3);
+}
+.light-mode .q-card{box-shadow:0 4px 30px rgba(0,107,204,0.08);}
+@keyframes cardIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes cardOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(-30px);}}
+.q-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--c-cyan),var(--c-purple),var(--c-pink));
+  animation:slide-border 3s linear infinite;
+  background-size:200% 100%;
+}
+@keyframes slide-border{0%{background-position:0% 0%;}100%{background-position:200% 0%;}}
+.q-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at top right,rgba(180,0,255,0.04) 0%,transparent 60%);
+  pointer-events:none;
+}
+.q-number{
+  font-family:'Share Tech Mono',monospace;font-size:12px;
+  color:var(--c-pink);letter-spacing:2px;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.q-number::after{content:'';flex:1;height:1px;background:var(--c-border);}
+.q-text{
+  font-size:18px;font-weight:600;line-height:1.5;
+  color:var(--c-text);margin-bottom:28px;
+}
+.options{display:flex;flex-direction:column;gap:12px;}
+.option{
+  background:var(--c-surface2);
+  border:2px solid var(--c-border);
+  border-radius:10px;padding:14px 18px;
+  cursor:pointer;
+  transition:all var(--transition);
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+}
+.option::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--c-cyan);transform:scaleY(0);transition:transform var(--transition);
+}
+.option:hover::before{transform:scaleY(1);}
+.option:hover{
+  border-color:var(--c-cyan);
+  background:rgba(0,245,255,0.04);
+  transform:translateX(4px);
+}
+.option.selected-opt{
+  border-color:var(--c-cyan);
+  background:rgba(0,245,255,0.08);
+}
+.option.selected-opt::before{transform:scaleY(1);}
+.option.correct{
+  border-color:var(--c-green) !important;
+  background:rgba(0,255,136,0.1) !important;
+  animation:correct-flash 0.5s ease;
+}
+.option.correct::before{background:var(--c-green);transform:scaleY(1);}
+@keyframes correct-flash{0%{box-shadow:0 0 0 rgba(0,255,136,0);}50%{box-shadow:0 0 30px rgba(0,255,136,0.5);}100%{box-shadow:0 0 10px rgba(0,255,136,0.2);}}
+.option.wrong{
+  border-color:var(--c-pink) !important;
+  background:rgba(255,0,144,0.08) !important;
+  animation:wrong-shake 0.4s ease;
+}
+.option.wrong::before{background:var(--c-pink);transform:scaleY(1);}
+@keyframes wrong-shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+.option.disabled{cursor:not-allowed;opacity:0.7;}
+.option-letter{
+  width:32px;height:32px;
+  border-radius:8px;
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;
+  color:var(--c-cyan);flex-shrink:0;
+  transition:all var(--transition);
+}
+.option:hover .option-letter{background:var(--c-cyan);color:#000;border-color:var(--c-cyan);}
+.option.correct .option-letter{background:var(--c-green);color:#000;border-color:var(--c-green);}
+.option.wrong .option-letter{background:var(--c-pink);color:#fff;border-color:var(--c-pink);}
+.option-text{font-size:15px;font-weight:500;color:var(--c-text);}
+.option-icon{margin-left:auto;font-size:18px;}
+
+/* ── FEEDBACK TOAST ── */
+.feedback{
+  margin-top:20px;
+  padding:14px 18px;border-radius:10px;
+  font-size:14px;font-weight:600;
+  display:none;
+  animation:fadeUp 0.3s ease;
+}
+.feedback.show{display:flex;align-items:flex-start;gap:12px;}
+.feedback.correct-fb{
+  background:rgba(0,255,136,0.1);
+  border:1px solid var(--c-green);
+  color:var(--c-green);
+}
+.feedback.wrong-fb{
+  background:rgba(255,0,144,0.08);
+  border:1px solid var(--c-pink);
+  color:var(--c-pink);
+}
+.feedback-icon{font-size:20px;flex-shrink:0;}
+.feedback-explain{font-size:13px;color:var(--c-muted);margin-top:4px;font-weight:400;line-height:1.5;}
+
+/* ── NEXT BUTTON ── */
+.q-actions{
+  display:flex;justify-content:flex-end;gap:12px;
+  margin-top:24px;
+  padding-top:20px;
+  border-top:1px solid var(--c-border);
+}
+.btn-next{
+  background:linear-gradient(135deg,var(--c-cyan),var(--c-purple));
+  color:#fff;padding:12px 28px;
+  font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;
+  border:none;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  transition:all var(--transition);
+  letter-spacing:1px;
+  display:none;
+}
+.btn-next.show{display:flex;animation:fadeUp 0.3s ease;}
+.btn-next:hover{transform:translateY(-2px);box-shadow:var(--c-glow);}
+
+/* ── SCORE STRIP ── */
+.score-strip{
+  display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;
+}
+.score-chip{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:8px;
+  padding:8px 16px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  display:flex;align-items:center;gap:8px;
+}
+.score-chip .dot{width:8px;height:8px;border-radius:50%;}
+.dot-green{background:var(--c-green);box-shadow:0 0 6px var(--c-green);}
+.dot-red{background:var(--c-pink);box-shadow:0 0 6px var(--c-pink);}
+.dot-gold{background:var(--c-gold);box-shadow:0 0 6px var(--c-gold);}
+
+/* ── RESULTS SCREEN ── */
+.results-screen{text-align:center;}
+.results-header{
+  font-family:'Orbitron',sans-serif;font-size:clamp(24px,5vw,40px);
+  font-weight:900;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--c-gold),var(--c-cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.results-sub{color:var(--c-muted);margin-bottom:40px;font-size:14px;}
+.score-circle-wrap{
+  display:flex;justify-content:center;margin-bottom:40px;
+}
+.score-circle{
+  position:relative;width:180px;height:180px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+}
+.score-circle svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+.score-circle-bg{fill:none;stroke:var(--c-surface2);stroke-width:12;}
+.score-circle-fill{
+  fill:none;stroke-width:12;stroke-linecap:round;
+  stroke:url(#scoreGradient);
+  transition:stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+}
+.score-pct{
+  font-family:'Orbitron',sans-serif;font-size:36px;font-weight:900;
+  color:var(--c-cyan);
+}
+.score-label{font-size:12px;color:var(--c-muted);margin-top:2px;letter-spacing:1px;}
+.results-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:16px;margin-bottom:40px;
+}
+.result-card{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:12px;padding:24px 16px;
+  position:relative;overflow:hidden;
+  transition:all var(--transition);
+}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.result-card.r-correct::before{background:var(--c-green);}
+.result-card.r-wrong::before{background:var(--c-pink);}
+.result-card.r-time::before{background:var(--c-gold);}
+.result-card.r-score::before{background:linear-gradient(90deg,var(--c-cyan),var(--c-purple));}
+.result-card:hover{transform:translateY(-4px);box-shadow:var(--c-glow);}
+.result-icon{font-size:28px;margin-bottom:8px;}
+.result-num{
+  font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;
+}
+.result-card.r-correct .result-num{color:var(--c-green);}
+.result-card.r-wrong .result-num{color:var(--c-pink);}
+.result-card.r-time .result-num{color:var(--c-gold);}
+.result-card.r-score .result-num{color:var(--c-cyan);}
+.result-label{font-size:12px;color:var(--c-muted);margin-top:4px;letter-spacing:1px;}
+.grade-banner{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:16px;padding:24px;
+  margin-bottom:32px;
+  position:relative;overflow:hidden;
+}
+.grade-banner::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(255,215,0,0.06) 0%,transparent 70%);
+}
+.grade-text{
+  font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;
+  margin-bottom:4px;
+}
+.grade-msg{color:var(--c-muted);font-size:15px;}
+.results-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
+
+/* ── REVIEW MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(5,10,20,0.92);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:24px 16px;overflow-y:auto;
+  animation:fadeIn 0.3s ease;
+}
+.light-mode .modal-overlay{background:rgba(240,244,255,0.92);}
+.modal-overlay.open{display:flex;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  max-width:700px;width:100%;
+  padding:32px;
+  box-shadow:var(--c-glow);
+  animation:slideUp 0.4s ease;
+}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;
+}
+.modal-title{
+  font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;
+  color:var(--c-cyan);
+}
+.modal-close{
+  background:none;border:1px solid var(--c-border);
+  color:var(--c-muted);cursor:pointer;
+  width:32px;height:32px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:all var(--transition);
+}
+.modal-close:hover{border-color:var(--c-pink);color:var(--c-pink);}
+.review-item{
+  border:1px solid var(--c-border);
+  border-radius:10px;padding:16px;
+  margin-bottom:12px;
+  transition:all var(--transition);
+}
+.review-item.ri-correct{border-color:rgba(0,255,136,0.3);}
+.review-item.ri-wrong{border-color:rgba(255,0,144,0.3);}
+.review-q{font-size:14px;font-weight:600;margin-bottom:8px;color:var(--c-text);line-height:1.4;}
+.review-ans{display:flex;gap:6px;flex-wrap:wrap;}
+.review-tag{
+  font-size:12px;padding:4px 10px;border-radius:20px;
+  font-family:'Share Tech Mono',monospace;
+}
+.review-tag.your-ans-correct{background:rgba(0,255,136,0.15);color:var(--c-green);}
+.review-tag.your-ans-wrong{background:rgba(255,0,144,0.12);color:var(--c-pink);}
+.review-tag.correct-ans{background:rgba(0,245,255,0.1);color:var(--c-cyan);}
+.review-num{
+  font-size:11px;color:var(--c-muted);
+  font-family:'Share Tech Mono',monospace;margin-bottom:4px;
+}
+.review-status{
+  float:right;font-size:16px;
+  margin-top:-2px;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--c-surface);}
+::-webkit-scrollbar-thumb{background:var(--c-cyan);border-radius:3px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  header{padding:10px 16px;}
+  .logo-text{font-size:14px;}
+  main{padding:24px 14px 60px;}
+  .config-panel{padding:24px 20px;}
+  .q-card{padding:20px 16px;}
+  .q-text{font-size:15px;}
+  .option{padding:12px 14px;}
+  .owner-badge{display:none;}
+  .stats-row{gap:12px;}
+  .stat-card{padding:14px 16px;min-width:100px;}
+  .results-grid{grid-template-columns:repeat(2,1fr);}
+  .modal{padding:20px;}
+  .results-actions{flex-direction:column;align-items:center;}
+  .results-actions .btn{width:100%;max-width:300px;}
+}
+
+/* ── HOLOGRAPHIC SCANNER ── */
+.holo-scan{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(180deg,transparent 0%,rgba(0,245,255,0.03) 50%,transparent 100%);
+  animation:scan 4s linear infinite;
+  pointer-events:none;
+}
+@keyframes scan{
+  0%{transform:translateY(-100%);}
+  100%{transform:translateY(100%);}
+}
+
+/* ── CORNER DECORATIONS ── */
+.corner-tl,.corner-tr,.corner-bl,.corner-br{
+  position:absolute;width:16px;height:16px;
+  border-color:var(--c-cyan);border-style:solid;
+}
+.corner-tl{top:8px;left:8px;border-width:2px 0 0 2px;}
+.corner-tr{top:8px;right:8px;border-width:2px 2px 0 0;}
+.corner-bl{bottom:8px;left:8px;border-width:0 0 2px 2px;}
+.corner-br{bottom:8px;right:8px;border-width:0 2px 2px 0;}
+
+/* ── SKIPPED INDICATOR ── */
+.skipped-dot{
+  display:inline-block;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--c-muted);margin-left:4px;
+}
+</style>
+</head>
+<body>
+<canvas id="matrix-canvas"></canvas>
+<div class="bg-grid"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">BEE</div>
+    <div>
+      <div class="logo-text">SmartMatrix</div>
+      <div class="logo-sub">NEURAL TRAINING v2.0</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="owner-badge">⚡ SAI</div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+      <span id="themeIcon">☀️</span>
+      <span id="themeLabel">Light</span>
+    </button>
+  </div>
+</header>
+
+<main class="content">
+
+  <!-- ── HOME SCREEN ── -->
+  <div id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="hero-badge">◈ MSBTE K-SCHEME · UNIT I · BEE</div>
+      <h1>Basic Electrical<br/>Fundamentals</h1>
+      <p>Master 100 board-asked MCQs with instant AI feedback, cyberpunk UI and complete performance analytics.</p>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">100</div><div class="stat-label">Total MCQs</div></div>
+        <div class="stat-card"><div class="stat-num">14</div><div class="stat-label">Unit Marks</div></div>
+        <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Attempts</div></div>
+        <div class="stat-card"><div class="stat-num">AI</div><div class="stat-label">Powered</div></div>
+      </div>
+    </div>
+
+    <div class="config-panel">
+      <div class="holo-scan"></div>
+      <div class="corner-tl"></div><div class="corner-tr"></div>
+      <div class="corner-bl"></div><div class="corner-br"></div>
+      <div class="panel-title">⚡ Configure Session</div>
+      <div class="panel-sub">Set up your practice parameters below</div>
+
+      <div class="form-group">
+        <label class="form-label">Number of Questions</label>
+        <div class="slider-wrapper" style="padding-right:56px">
+          <input type="range" id="qCount" min="5" max="100" value="20" step="5" oninput="updateSlider(this)"/>
+          <div class="slider-value" id="sliderVal">20</div>
+        </div>
+        <div class="slider-labels"><span>5</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Quiz Mode</label>
+        <div class="radio-group">
+          <label class="radio-opt selected" id="opt-random" onclick="selectMode('random')">
+            <input type="radio" name="mode" value="random" checked/>
+            <div class="opt-icon">🔀</div>
+            <div class="opt-label">Random</div>
+            <div class="opt-sub">Shuffled</div>
+          </label>
+          <label class="radio-opt" id="opt-sequential" onclick="selectMode('sequential')">
+            <input type="radio" name="mode" value="sequential"/>
+            <div class="opt-icon">📋</div>
+            <div class="opt-label">Sequential</div>
+            <div class="opt-sub">In Order</div>
+          </label>
+          <label class="radio-opt" id="opt-timed" onclick="selectMode('timed')">
+            <input type="radio" name="mode" value="timed"/>
+            <div class="opt-icon">⏱️</div>
+            <div class="opt-label">Timed</div>
+            <div class="opt-sub">60s/Q</div>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">
+        ▶ INITIALIZE QUIZ
+      </button>
+    </div>
+  </div>
+
+  <!-- ── QUIZ SCREEN ── -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <div>
+        <div class="quiz-meta">QUESTION <span id="qCurrent">1</span> OF <span id="qTotal">20</span></div>
+        <div class="score-strip">
+          <div class="score-chip"><div class="dot dot-green"></div><span id="liveCorrect">0</span> Correct</div>
+          <div class="score-chip"><div class="dot dot-red"></div><span id="liveWrong">0</span> Wrong</div>
+        </div>
+      </div>
+      <div class="timer" id="timer">⏱ <span id="timerDisplay">--:--</span></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+
+    <div class="q-card" id="qCard">
+      <div class="holo-scan"></div>
+      <div class="corner-tl"></div><div class="corner-tr"></div>
+      <div class="corner-bl"></div><div class="corner-br"></div>
+      <div class="q-number" id="qNum">Q · 001</div>
+      <div class="q-text" id="qText">Loading question...</div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedbackBox">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div>
+          <div id="feedbackMsg"></div>
+          <div class="feedback-explain" id="feedbackExplain"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-actions">
+      <button class="btn btn-ghost" onclick="skipQuestion()">⟩ Skip</button>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next ▶</button>
+    </div>
+  </div>
+
+  <!-- ── RESULTS SCREEN ── -->
+  <div id="screen-results" class="screen results-screen">
+    <div class="results-header" id="resultsHeader">SESSION COMPLETE</div>
+    <div class="results-sub" id="resultsSub">Neural matrix training analysis ready</div>
+
+    <div class="score-circle-wrap">
+      <div class="score-circle">
+        <svg viewBox="0 0 180 180" width="180" height="180">
+          <defs>
+            <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--c-cyan)"/>
+              <stop offset="100%" stop-color="var(--c-pink)"/>
+            </linearGradient>
+          </defs>
+          <circle class="score-circle-bg" cx="90" cy="90" r="80"/>
+          <circle class="score-circle-fill" id="scoreCircle" cx="90" cy="90" r="80"
+            stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+        </svg>
+        <div class="score-pct" id="scorePct">0%</div>
+        <div class="score-label">ACCURACY</div>
+      </div>
+    </div>
+
+    <div class="grade-banner">
+      <div class="grade-text" id="gradeText"></div>
+      <div class="grade-msg" id="gradeMsg"></div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card r-correct">
+        <div class="result-icon">✅</div>
+        <div class="result-num" id="resCorrect">0</div>
+        <div class="result-label">Correct</div>
+      </div>
+      <div class="result-card r-wrong">
+        <div class="result-icon">❌</div>
+        <div class="result-num" id="resWrong">0</div>
+        <div class="result-label">Wrong</div>
+      </div>
+      <div class="result-card r-time">
+        <div class="result-icon">⏱️</div>
+        <div class="result-num" id="resTime">0:00</div>
+        <div class="result-label">Time Taken</div>
+      </div>
+      <div class="result-card r-score">
+        <div class="result-icon">⚡</div>
+        <div class="result-num" id="resScore">0</div>
+        <div class="result-label">Score/100</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn btn-primary" onclick="showReview()">📋 Review Answers</button>
+      <button class="btn btn-ghost" onclick="restartQuiz()">🔄 New Session</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── REVIEW MODAL ── -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📋 Answer Review</div>
+      <button class="modal-close" onclick="closeReview()">✕</button>
+    </div>
+    <div id="reviewContent"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// MATRIX RAIN BACKGROUND
+// ══════════════════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('matrix-canvas');
+  const ctx = canvas.getContext('2d');
+  let cols, drops;
+  const chars = '01アイウエオカキクケコサシスセソタチツテトBEE312302MSBTEFZXΒΓΔ∫∮ΩΨΦ';
+  function resize(){
+    canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+    cols=Math.floor(canvas.width/18);drops=new Array(cols).fill(1);
+  }
+  resize();window.addEventListener('resize',resize);
+  function draw(){
+    ctx.fillStyle='rgba(5,10,20,0.05)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#00f5ff';ctx.font='14px Share Tech Mono';
+    for(let i=0;i<cols;i++){
+      const c=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(c,i*18,drops[i]*18);
+      if(drops[i]*18>canvas.height&&Math.random()>0.975)drops[i]=0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw,80);
+})();
+
+// ══════════════════════════════════════════════════════
+// QUESTION BANK (100 MCQs from BEE Unit-I)
+// ══════════════════════════════════════════════════════
+const QUESTIONS = [
+  {q:"Permeability in a magnetic circuit corresponds to ______ in an electric circuit.",opts:["Resistance","Resistivity","Conductivity","Conductance"],ans:2,exp:"For electric circuits we define conductance; for magnetic circuits we define Permeability. Both represent the ease of allowing flux/current flow."},
+  {q:"Magnetic materials best suited for making armature and transformer cores have _____ permeability and _____ hysteresis loss.",opts:["High, High","Low, High","High, Low","Low, Low"],ans:2,exp:"Transformer cores need high permeability (easy magnetization) and low hysteresis loss (low energy loss per cycle)."},
+  {q:"The property of a material which opposes the creation of magnetic flux in it is known as:",opts:["Reluctivity","Magnetomotive force","Permeance","Reluctance"],ans:3,exp:"Reluctance is the opposition to magnetic flux in a magnetic circuit — analogous to resistance in an electric circuit."},
+  {q:"The unit of magnetic flux is:",opts:["Henry","Weber","Ampere-turn/Weber","Ampere/meter"],ans:1,exp:"The total number of magnetic lines of force is called magnetic flux. Its SI unit is Weber (Wb)."},
+  {q:"The unit of reluctance is:",opts:["Meter/Henry","Henry/Meter","Henry","1/Henry"],ans:3,exp:"The unit of reluctance is Ampere-turns per Weber, which is equivalent to 1/Henry."},
+  {q:"Reciprocal of reluctance is:",opts:["Reluctivity","Permeance","Permeability","Susceptibility"],ans:1,exp:"Permeance is the reciprocal of reluctance. It measures the ease with which magnetic flux is established."},
+  {q:"Conductivity is analogous to:",opts:["Retentivity","Resistivity","Permeability","Inductance"],ans:2,exp:"Conductivity (ease of electric flow) is analogous to permeability (ease of magnetic flux through a material)."},
+  {q:"An air gap is usually inserted in magnetic circuits to:",opts:["Increase MMF","Increase the flux","Prevent saturation","None of the above"],ans:2,exp:"An air gap increases the reluctance of the circuit, allowing more current before saturation. It also allows magnetic flux to expand outside the magnetic circuit."},
+  {q:"Magnetic effect of current was discovered by:",opts:["Oersted","Faraday","Bohr","Ampere"],ans:0,exp:"Hans Christian Oersted showed in 1820 that electricity and magnetism are related phenomena by observing deflection of a compass needle near a current-carrying wire."},
+  {q:"Inside a magnet, the magnetic field lines move:",opts:["From North to South","From South to North","Away from South pole","Away from North pole"],ans:1,exp:"Inside the magnet, field lines travel from South pole to North pole. Outside the magnet, they travel from North to South."},
+  {q:"Direction of rotation of a coil in an electric motor is determined by:",opts:["Fleming's right hand rule","Fleming's left hand rule","Faraday's law of electromagnetic induction","None of above"],ans:1,exp:"Fleming's left-hand rule determines the direction of force (motion) on a current-carrying conductor in a magnetic field — used for motors."},
+  {q:"We can induce current in a coil by:",opts:["Moving the coil in a magnetic field","Changing the magnetic field around it","Changing the orientation of the coil","All of above"],ans:3,exp:"Any of these methods changes the magnetic flux linkage through the coil, inducing an EMF by Faraday's law, and hence current if the circuit is closed."},
+  {q:"A DC generator works on the principle of:",opts:["Ohm's law","Joule's law of heating","Faraday's law of electromagnetic induction","None of the above"],ans:2,exp:"DC generators convert mechanical energy to electrical energy using Faraday's law. When a conductor rotates in a magnetic field, an EMF is induced."},
+  {q:"Which among the following is true about Faraday's law of Induction?",opts:["EMF is induced in a conductor when it cuts the magnetic flux","EMF is induced when conductor moves parallel to the field","EMF is induced when conductor moves perpendicular to the field","EMF is induced when conductor just enters a magnetic field"],ans:0,exp:"According to Faraday's law, EMF is induced when a conductor cuts across magnetic flux lines. Parallel motion produces no EMF."},
+  {q:"What is proportional to the magnitude of the induced EMF in the circuit?",opts:["Rate of change of current","Rate of change of resistance","Rate of change of magnetic flux","Rate of change of voltage"],ans:2,exp:"Faraday's second law: ε = –dΦ/dt. The induced EMF equals the rate of change of magnetic flux linkage. The negative sign shows opposition (Lenz's law)."},
+  {q:"Faraday's laws are a result of the conservation of which quantity?",opts:["Momentum","Energy","Charge","Magnetic field"],ans:1,exp:"Faraday's laws are based on conservation of energy — conversion between mechanical and electrical energy (dynamo and motor principles)."},
+  {q:"The induced EMF persists only as long as the change in magnetic flux continues.",opts:["True","False","Depends on circuit","Depends on conductor"],ans:0,exp:"This is Faraday's first law — the induced EMF exists only while the magnetic flux is changing. Once flux is constant, no EMF is induced."},
+  {q:"The polarity of induced EMF is given by:",opts:["Ampere's circuital law","Biot-Savart law","Lenz's law","Fleming's right hand rule"],ans:2,exp:"Lenz's law gives the polarity of induced EMF, which always opposes the change in flux. This is represented by the negative sign in Faraday's law."},
+  {q:"When an insulated wire coil is connected to a battery, the pointer of a galvanometer is deflected due to:",opts:["The induced current produced","The coil acts like a magnet","The number of turns changes","None of these"],ans:0,exp:"A galvanometer measures current. When the coil is connected, the changing magnetic field induces a current, causing deflection."},
+  {q:"The SI unit of self-inductance is:",opts:["Farad","Ampere","Henry","Maxwell"],ans:2,exp:"One Henry is the self-inductance of a coil when a current changing at 1 A/s induces an EMF of 1 Volt in it."},
+  {q:"Mutual inductance is called the 'inertia of electricity'.",opts:["True","False","Partially true","Depends on circuit"],ans:1,exp:"It is SELF-inductance (not mutual inductance) that is called the inertia of electricity, because it opposes any change in current through a coil."},
+  {q:"What is the self-inductance of a coil if magnetic flux of 10 μWb is linked when current of 5 mA flows through it?",opts:["20 mH","5 mH","2 mH","250 mH"],ans:2,exp:"L = Φ/I = (10×10⁻⁶)/(5×10⁻³) = 2×10⁻³ H = 2 mH."},
+  {q:"What are the positive and negative terminals of direct current (DC) known to have?",opts:["Fixed polarity","No polarity","Always negative polarity","Variable polarity"],ans:0,exp:"In DC, both magnitude and direction of current remain constant. Terminals always maintain fixed positive and negative polarity. Examples: batteries, fuel cells, solar cells."},
+  {q:"The peak value of alternating supply is 600 V. What is its RMS voltage?",opts:["410 V","312.5 V","424.3 V","130 V"],ans:2,exp:"Vrms = Vpeak / √2 = 600 / 1.414 ≈ 424.3 V. RMS value represents the equivalent DC heating effect."},
+  {q:"Find the average value of current when equidistant values are 4A, 5A and 6A.",opts:["5A","6A","15A","10A"],ans:0,exp:"Average = (4 + 5 + 6) / 3 = 15/3 = 5A. Average value is the arithmetic mean of all instantaneous values."},
+  {q:"RMS stands for:",opts:["Root Mean Square","Root Mean Sum","Root Maximum Sum","Root Minimum Sum"],ans:0,exp:"RMS = Root Mean Square. Obtained by squaring all values, finding their average, then taking the square root. Gives the effective value."},
+  {q:"What is the effective value of current?",opts:["RMS current","Average current","Instantaneous current","Total current"],ans:0,exp:"RMS current is the effective current — it produces the same heating effect in a resistor as equivalent DC current."},
+  {q:"In a sinusoidal wave, average current is always ______ RMS current.",opts:["Greater than","Less than","Equal to","Not related"],ans:1,exp:"For sinusoidal waves: Iavg = 0.637×Im and Irms = 0.707×Im. So Irms > Iavg. Form factor = Irms/Iavg = 1.11."},
+  {q:"For a rectangular wave, average current is ______ RMS current.",opts:["Greater than","Less than","Equal to","Not related"],ans:2,exp:"For rectangular waves, the heating effect is constant throughout. Therefore the average and RMS values are equal (form factor = 1)."},
+  {q:"The unit of magnetic flux density is:",opts:["Tesla","Weber","Weber-metre","None of the above"],ans:0,exp:"The SI unit of magnetic flux density (B) is Tesla (T), equivalent to 1 Weber per square metre (Wb/m²)."},
+  {q:"EMF stands for:",opts:["Electromechanical force","Electromagnetic force","Electromotive force","None of the above"],ans:2,exp:"EMF = Electromotive Force. It is the electric potential produced by an electrochemical cell or by changing magnetic field."},
+  {q:"One Volt is equal to:",opts:["Joule/Coulomb","Ampere/Seconds","Joule/Seconds","Coulomb/Seconds"],ans:0,exp:"Voltage (V) = Work done / Charge = Joules/Coulomb. This is the fundamental definition of electric potential difference."},
+  {q:"B in the B-H curve is known as:",opts:["Reluctance","Magnetizing Force","Magnetic flux density","Magnetic Intensity"],ans:2,exp:"The B-H curve plots Magnetic Flux Density (B) on Y-axis vs Magnetic Field Strength (H) on X-axis. B is measured in Tesla."},
+  {q:"The unit of magnetic flux density is:",opts:["Tesla","Weber","Weber-metre","None of the above"],ans:0,exp:"The Tesla (T) is the standard unit of magnetic flux density. 1 T = 1 Wb/m², named after Nikola Tesla."},
+  {q:"MMF stands for:",opts:["Magnetic Memory field","Magnetic Material Force","Magneto Motive Force","None of the above"],ans:2,exp:"MMF = Magnetomotive Force. It drives magnetic flux through a magnetic circuit, analogous to EMF in electric circuits."},
+  {q:"H in the B-H curve is known as:",opts:["Reluctance","Magnetizing Force","Magnetic flux density","Magnetic Intensity"],ans:1,exp:"H is the Magnetizing Force (magnetic field intensity) with unit A/m (Amperes per metre). It represents MMF per unit length."},
+  {q:"Hysteresis in a magnetic circuit is a phenomenon of:",opts:["Lagging of B behind H","Lagging of H behind B","Setting up constant flux","None of the above"],ans:0,exp:"'Hysteresis' means lagging. In the B-H curve, magnetic flux density (B) lags behind the magnetizing force (H) — this is hysteresis."},
+  {q:"The SI unit of absolute permeability of free space is:",opts:["Henry","Henry/Metre","Weber-metre","Farad/Metre"],ans:1,exp:"Permeability (μ) = B/H, so its unit is (Tesla)/(A/m) = T·m/A = H/m (Henry per metre). μ₀ = 4π×10⁻⁷ H/m."},
+  {q:"Magnetic flux passes more readily through:",opts:["Wood","Air","Iron","Vacuum"],ans:2,exp:"Iron has very high permeability (μr ≈ 200–5000), making it an excellent conductor of magnetic flux. Air and vacuum have μr = 1."},
+  {q:"MMF in a magnetic circuit corresponds to ______ in an electric circuit.",opts:["Potential Difference","EMF","Current","Resistance"],ans:1,exp:"MMF (Magnetomotive Force) drives magnetic flux in a magnetic circuit, just as EMF drives electric current in an electric circuit."},
+  {q:"The B-H curve of ______ will NOT be a straight line.",opts:["Wood","Air","Soft Iron","Copper"],ans:2,exp:"Soft iron is ferromagnetic with a nonlinear (saturable) B-H curve due to high saturation magnetization. Air and non-magnetic materials have linear B-H curves."},
+  {q:"Direction of induced EMF can be found out from:",opts:["Faraday's law","Ampere's law","Fleming's right hand rule","Lenz's law"],ans:2,exp:"Fleming's right-hand rule gives the direction of induced EMF in a generator (conductor moving in a field). Remember: Right for generators, Left for motors."},
+  {q:"Which material has the LEAST area of hysteresis loop?",opts:["Wrought Iron","Hard Steel","Soft Iron","Silicon Steel"],ans:2,exp:"Soft iron has the least hysteresis loop area due to low coercivity and high permeability — minimal energy loss per cycle. Hard steel has the largest area."},
+  {q:"If charge Q = 4 coulombs and time t = 1 second, then current I is:",opts:["1 Ampere","5 Ampere","3 Ampere","4 Ampere"],ans:3,exp:"I = Q/t = 4/1 = 4 Ampere. Current is defined as the rate of flow of electric charge."},
+  {q:"If 3 joules of work is done to charge a body to 1 coulomb, the voltage V is:",opts:["1 Volt","2 Volt","3 Volt","4 Volt"],ans:2,exp:"V = W/Q = 3/1 = 3 Volt. Voltage is the work done per unit charge to move charge between two points."},
+  {q:"If current I = 7 amperes and time t = 1 second, then charge Q is:",opts:["6 coulombs","7 coulombs","8 coulombs","1 coulomb"],ans:1,exp:"Q = I × t = 7 × 1 = 7 coulombs. Electric charge is the product of current and time."},
+  {q:"The unit of frequency is:",opts:["Cycle","Cycle-second","Hertz/second","Hertz"],ans:3,exp:"Hertz (Hz) is the SI unit of frequency, meaning cycles per second. Named after physicist Heinrich Rudolf Hertz who proved existence of electromagnetic waves."},
+  {q:"The frequency of an alternating current is:",opts:["The speed with which the alternator runs","The number of cycles generated in one minute","The number of waves passing through a point in one second","The number of electrons passing through a point"],ans:2,exp:"Frequency is the number of complete cycles (waves) passing a given point per second, measured in Hertz."},
+  {q:"The power factor of an AC circuit is equal to:",opts:["Cosine of the phase angle","Sine of the phase angle","Unity for a capacitive circuit","Unity for an inductive circuit"],ans:0,exp:"Power factor = cos(φ), where φ is the angle between voltage and current phasors. PF = 1 for pure resistive, 0 for pure reactive circuits."},
+  {q:"If two sinusoids of the same frequency are subtracted, the resultant is:",opts:["A sinusoid of the same frequency","A sinusoid of half the frequency","A sinusoid of double the frequency","Not a sinusoid"],ans:0,exp:"Sinusoidal quantities of the same frequency, when added or subtracted, always produce a sinusoid of the same frequency (only amplitude and phase change)."},
+  {q:"Form factor for a sine wave is:",opts:["1.414","0.707","1.11","0.637"],ans:2,exp:"Form factor = RMS/Average = (0.707Im)/(0.637Im) = 1.11 for a sinusoidal wave. Peak factor = Peak/RMS = 1.414."},
+  {q:"In an AC circuit, power is dissipated in:",opts:["Resistance only","Inductance only","Capacitance only","None of the above"],ans:0,exp:"Only resistors dissipate power (convert electrical energy to heat). Inductors and capacitors store energy temporarily and return it to the source."},
+  {q:"The voltage of domestic supply is 220 V. This value represents:",opts:["Mean value","RMS value","Peak value","Average value"],ans:1,exp:"230V/220V household AC supply is the RMS (Root Mean Square) value. The actual peak voltage is about 325V (220×√2)."},
+  {q:"Power consumed in a circuit element will be LEAST when the phase difference between current and voltage is:",opts:["180°","90°","60°","0°"],ans:1,exp:"P = V·I·cos(φ). cos(90°) = 0, so power = 0. This occurs in pure inductive or pure capacitive circuits."},
+  {q:"The power consumed by a 230V, 10A, 0.8 power factor circuit is:",opts:["2300 Watt","1840 Watt","230 Watt","1000 Watt"],ans:1,exp:"P = V × I × cos(φ) = 230 × 10 × 0.8 = 1840 Watt. The power factor accounts for the reactive component."},
+  {q:"Power factor of the following pure circuit will be zero:",opts:["Resistance","Inductance","Capacitance","Both B and C"],ans:3,exp:"P = VI·cos(90°) = 0 for both pure inductance (current lags voltage by 90°) and pure capacitance (current leads voltage by 90°)."},
+  {q:"Magnetic flux density when flux = 600 μWb and area = 0.1 m²:",opts:["6000 microtesla","600 microtesla","6 Tesla","0.6 Tesla"],ans:0,exp:"B = Φ/A = 600×10⁻⁶ / 0.1 = 6000×10⁻⁶ T = 6000 microtesla."},
+  {q:"Can we apply Kirchhoff's laws to magnetic circuits?",opts:["Yes","No","Depends on the circuit","Insufficient information"],ans:0,exp:"Yes — magnetic circuits have magnetic potential difference (analogous to electric potential difference), allowing Kirchhoff's laws to be applied to magnetic circuit analysis."},
+  {q:"Which of the following is an advantage of 3-phase AC over 1-phase AC system?",opts:["More output power","Less space required for same power","Self-starting of motors is possible","All of them"],ans:3,exp:"3-phase systems need less conductor material, have smaller equipment size for same rating, produce uniform rotating magnetic field enabling self-starting motors, and have less voltage drop."},
+  {q:"In a balanced star or delta connected load, all phase and line values of current and voltage will be:",opts:["Unequal","Depends on type of load","Equal","None of above"],ans:2,exp:"When all impedances are equal (balanced), all phase voltages are equal, all phase currents are equal, and line quantities are consistent."},
+  {q:"In an unbalanced star or delta connected load, all phase and line values will be:",opts:["Unequal","Depends on type of load","Equal","None of above"],ans:0,exp:"When impedances are unequal (unbalanced), different currents flow through each phase, causing unequal voltages and currents across the load."},
+  {q:"Delta connection is also known as:",opts:["Y-connection","Mesh connection","Either Y or mesh connection","Neither Y nor mesh connection"],ans:1,exp:"Delta (Δ) connection is called mesh connection because its structure forms a closed loop (mesh) — a planar closed network of impedances."},
+  {q:"In a delta-connected load, the relation between line voltage and phase voltage is:",opts:["Line voltage > phase voltage","Line voltage < phase voltage","Line voltage = phase voltage","Line voltage ≥ phase voltage"],ans:2,exp:"In delta connection: VL = Vph (line and phase voltages are equal). But IL = √3 × Iph (line current = √3 times phase current)."},
+  {q:"A polyphase system is generated by:",opts:["Two or more generator windings separated by equal electrical angle","Generator windings at equal physical distances","None of the above","A and C"],ans:0,exp:"A polyphase system has 2+ armature windings displaced by equal electrical angles. For 3-phase, the displacement is 360°/3 = 120° between windings."},
+  {q:"In a three-phase AC circuit, the sum of all three generated voltages is:",opts:["Infinite (∞)","Zero (0)","One (1)","None of the above"],ans:1,exp:"Three-phase voltages displaced by 120° sum to zero at any instant: VR + VY + VB = Vm·sin(ωt) + Vm·sin(ωt-120°) + Vm·sin(ωt+120°) = 0."},
+  {q:"For a star-connected three-phase AC circuit:",opts:["Phase voltage = line voltage, phase current = 3× line current","Phase voltage = √3 × line voltage, phase current = line current","Phase voltage = line voltage, line current = phase current","None of the above"],ans:1,exp:"In star (Y) connection: VL = √3 × Vph and IL = Iph. Line voltage is √3 times higher than phase voltage."},
+  {q:"What is the correct expression of ω (angular frequency)?",opts:["ω = 2π","ω = 2πf","ω = πf","ω = 2f²"],ans:1,exp:"ω = 2πf rad/s, where f is frequency in Hz. ω represents the angular velocity of the rotating phasor. Also: T = 1/f = 2π/ω."},
+  {q:"Find the value of ω if the frequency is 5 Hz:",opts:["3.14 rad/s","31.4 rad/s","34 rad/s","341 rad/s"],ans:1,exp:"ω = 2πf = 2 × 3.14159 × 5 = 31.4 rad/s."},
+  {q:"When one sine wave passes through zero following the other, it is said to be:",opts:["Leading","Lagging","Neither leading nor lagging","Either leading or lagging"],ans:1,exp:"If wave A crosses zero after wave B, wave A is lagging. The wave that crosses zero first is leading. Lagging means it comes later in time."},
+  {q:"The time axis of an AC phasor diagram represents:",opts:["Time","Phase angle","Voltage","Current"],ans:1,exp:"When converting sinusoidal waveforms to phasors, the time axis (ωt) represents the phase angle. The phasor rotates at angular velocity ω."},
+  {q:"The length of a phasor arrow represents:",opts:["Magnitude of the quantity","Direction of the quantity","Neither magnitude nor direction","Either magnitude or direction"],ans:0,exp:"In phasor diagrams: length = magnitude (peak or RMS value), angle from reference = phase angle. The direction shows phase relationship."},
+  {q:"The average power supplied to an inductor over one complete AC cycle is:",opts:["0","IV²","I²","IR²"],ans:0,exp:"For pure inductor, φ = 90°. P = Vrms × Irms × cos(90°) = 0. Energy stored in magnetic field is returned to source each half cycle."},
+  {q:"Ohm's law for magnetic circuits is:",opts:["F = ΦS","F = Φ/S","F = Φ²S","F = Φ/S²"],ans:0,exp:"Ohm's law for magnetic circuits: MMF (F) = Flux (Φ) × Reluctance (S). Analogous to V = I × R in electric circuits."},
+  {q:"What happens to the MMF when the magnetic flux decreases?",opts:["Increases","Decreases","Remains constant","Becomes zero"],ans:1,exp:"By F = ΦS (Ohm's law for magnetic circuits), MMF is directly proportional to flux. So decreasing flux decreases MMF proportionally."},
+  {q:"Calculate the MMF when magnetic flux is 5 Wb and reluctance is 3 A/Wb.",opts:["10 At","10 N","15 N","15 At"],ans:3,exp:"MMF = F = Φ × S = 5 × 3 = 15 At (Ampere-turns). This is the driving force for magnetic flux in the circuit."},
+  {q:"A ring has cross-sectional area 500 mm² and ϕ = 800 μWb. Calculate the flux density.",opts:["1.6 T","2.6 T","3.6 T","4.6 T"],ans:0,exp:"B = Φ/A = (800×10⁻⁶)/(500×10⁻⁶) = 800/500 = 1.6 T. Flux density = flux per unit area."},
+  {q:"All rules and laws of DC circuits also apply to AC circuits containing:",opts:["Capacitance only","Inductance only","Resistance only","All above"],ans:2,exp:"Ohm's law in its basic form (V = IR) directly applies only to resistive circuits. Inductors and capacitors introduce reactive elements requiring phasor analysis."},
+  {q:"Capacitive reactance is MORE when:",opts:["Capacitance and frequency are less","Capacitance is less and frequency is more","Capacitance is more and frequency is less","Capacitance and frequency are more"],ans:0,exp:"Xc = 1/(2πfC). Reactance is inversely proportional to both frequency and capacitance. Both small → large Xc."},
+  {q:"A pure inductive circuit:",opts:["Consumes some power on average","Does not take power at all from the line","Stores energy in magnetic field and returns it to source","None of the above"],ans:2,exp:"A pure inductor stores energy in its magnetic field during one half cycle and returns it to the source in the next half cycle. Average power = 0."},
+  {q:"Ra, Rb, Rc are resistances in star connection. After transforming to delta, resistance between B and C is:",opts:["Rc+Rb+Rc×Rb/Ra","Rc+Rb+Ra×Rb/Rc","Ra+Rb+Ra×Rc/Rb","Rc+Rb+Rc×Ra/Rb"],ans:0,exp:"Star to delta conversion: RBC = Rb + Rc + (Rb×Rc)/Ra. Each delta resistance = sum of adjacent star resistances + product/opposite."},
+  {q:"The time period of a sinusoidal wave represents:",opts:["The time for one complete cycle","The maximum amplitude","The instantaneous value","The average value"],ans:0,exp:"Time period (T) is the time taken to complete one full cycle. T = 1/f seconds. The waveform repeats every T seconds."},
+  {q:"In a purely resistive AC circuit:",opts:["Voltage leads current by 90°","Current leads voltage by 90°","Voltage and current are in phase","Current leads voltage by 45°"],ans:2,exp:"In a pure resistor, voltage and current are always in phase (φ = 0°). Power factor = cos(0°) = 1. All power is dissipated as heat."},
+  {q:"Which law correlates the magnetic field induced in a coil by current?",opts:["Lenz's law","Biot-Savart law","Ampere's circuital law","Faraday's law"],ans:2,exp:"Ampere's circuital law states that the line integral of magnetic field around a closed loop equals μ₀ times the enclosed current. It correlates current with magnetic field."},
+  {q:"The peak factor (crest factor) for a sine wave is:",opts:["1.11","0.707","1.414","0.637"],ans:2,exp:"Peak factor = Peak value / RMS value = Im / (Im/√2) = √2 ≈ 1.414. Also called crest factor — ratio of peak to effective value."},
+  {q:"In a star-connected system, the neutral wire carries:",opts:["Line current","Phase current","Zero current for balanced load","Both line and phase current"],ans:2,exp:"In a balanced 3-phase star system, the three phase currents cancel each other perfectly, so the neutral wire carries zero current."},
+  {q:"The reluctance of a magnetic circuit depends on:",opts:["Length of magnetic path only","Cross-sectional area only","Both length and cross-sectional area","Neither length nor area"],ans:2,exp:"Reluctance S = l/(μA), where l = length of magnetic path, μ = permeability, A = cross-sectional area. Directly ∝ length, inversely ∝ area."},
+  {q:"Retentivity (remanence) in a magnetic material refers to:",opts:["Flux density when H = 0 after saturation","Maximum flux density","Coercive force needed","Rate of hysteresis loss"],ans:0,exp:"Retentivity (Br) is the residual magnetic flux density remaining in a material after the magnetizing force (H) is removed. It shows the material's ability to retain magnetism."},
+  {q:"Coercivity in a magnetic material refers to:",opts:["Magnetizing force to saturate","Reverse H needed to reduce B to zero","Maximum permeability","Energy stored per cycle"],ans:1,exp:"Coercivity (Hc) is the reverse magnetizing force required to reduce the magnetic flux density to zero after the material has been magnetized."},
+  {q:"The area of the B-H hysteresis loop represents:",opts:["Maximum flux density","Total MMF","Energy loss per cycle per unit volume","Permeability of material"],ans:2,exp:"The area enclosed by the B-H hysteresis loop equals the energy dissipated as heat per unit volume per complete magnetization cycle."},
+  {q:"In an AC circuit with pure capacitance, current ______ voltage.",opts:["Lags by 90°","Is in phase with","Leads by 90°","Leads by 45°"],ans:2,exp:"In a pure capacitor: i = C(dv/dt). Current leads voltage by 90°. Conversely, voltage lags current by 90°. Power factor = 0."},
+  {q:"In an AC circuit with pure inductance, current ______ voltage.",opts:["Leads by 90°","Is in phase with","Lags by 90°","Lags by 45°"],ans:2,exp:"In a pure inductor: v = L(di/dt). Current lags voltage by 90°. Power factor = cos(90°) = 0. No power is dissipated."},
+  {q:"The phase sequence A-B-C indicates:",opts:["A leads B leads C","B leads A leads C","All are in phase","None of the above"],ans:0,exp:"Positive phase sequence A-B-C means A reaches maximum first, followed by B (120° later), then C (240° later). This is standard positive sequence."},
+  {q:"What is the instantaneous equation of AC voltage?",opts:["v = Vm sin(ωt + φ)","v = Vm cos(ωt)","v = Vm","v = Vrms"],ans:0,exp:"The general instantaneous expression is v = Vm·sin(ωt + φ), where Vm = peak voltage, ω = 2πf, t = time, φ = phase angle."},
+  {q:"Inductive reactance (XL) is given by:",opts:["XL = 1/(2πfL)","XL = 2πfL","XL = L/f","XL = f/L"],ans:1,exp:"Inductive reactance XL = 2πfL = ωL (in ohms). It increases with both frequency and inductance. Opposes AC current flow."},
+  {q:"Capacitive reactance (Xc) is given by:",opts:["Xc = 2πfC","Xc = 1/(2πfC)","Xc = fC","Xc = C/f"],ans:1,exp:"Capacitive reactance Xc = 1/(2πfC) = 1/(ωC) (in ohms). It decreases as frequency increases — capacitor conducts better at high frequencies."},
+  {q:"The apparent power in an AC circuit is:",opts:["P = VI cos(φ)","S = VI","Q = VI sin(φ)","S = I²R"],ans:1,exp:"Apparent power S = V × I (volt-amperes, VA). True/active power P = VI·cos(φ) (W). Reactive power Q = VI·sin(φ) (VAR). S² = P² + Q²."},
+  {q:"Find total current if two currents 4+5j A each flow in a circuit.",opts:["4+5j A","4 A","5 A","8+10j A"],ans:3,exp:"Adding complex currents: (4+5j) + (4+5j) = 8+10j A. Add real parts separately and imaginary parts separately."},
+  {q:"What is the self-inductance formula?",opts:["L = NΦ/I","L = N²/Reluctance","L = μAN²/l","All of above"],ans:3,exp:"Self-inductance L = NΦ/I = N²/S (where S = reluctance) = μAN²/l. All three expressions are equivalent forms of the same quantity."},
+  {q:"The power triangle relates:",opts:["V, I and R","P, Q and S","L, C and R","None of above"],ans:1,exp:"The power triangle has True Power P (W) on horizontal axis, Reactive Power Q (VAR) on vertical axis, and Apparent Power S (VA) as hypotenuse. S² = P² + Q²."}
+];
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let state = {
+  mode:'random',
+  totalQ:20,
+  questions:[],
+  currentIdx:0,
+  answers:[],
+  correct:0,
+  wrong:0,
+  skipped:0,
+  answered:false,
+  startTime:null,
+  timerInterval:null,
+  qTimerInterval:null,
+  qTimeLeft:60,
+  lightMode:false
+};
+
+// ══════════════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════════════
+function toggleTheme(){
+  state.lightMode = !state.lightMode;
+  document.body.classList.toggle('light-mode', state.lightMode);
+  document.getElementById('themeIcon').textContent = state.lightMode ? '🌙' : '☀️';
+  document.getElementById('themeLabel').textContent = state.lightMode ? 'Dark' : 'Light';
+  const mc = document.getElementById('matrix-canvas');
+  if(state.lightMode){mc.style.opacity='0.03';}else{mc.style.opacity='0.07';}
+}
+
+// ══════════════════════════════════════════════════════
+// SLIDER
+// ══════════════════════════════════════════════════════
+function updateSlider(el){
+  document.getElementById('sliderVal').textContent = el.value;
+  state.totalQ = parseInt(el.value);
+}
+
+// ══════════════════════════════════════════════════════
+// MODE SELECTION
+// ══════════════════════════════════════════════════════
+function selectMode(mode){
+  state.mode = mode;
+  ['random','sequential','timed'].forEach(m=>{
+    document.getElementById('opt-'+m).classList.toggle('selected', m===mode);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// SCREEN NAVIGATION
+// ══════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+// START QUIZ
+// ══════════════════════════════════════════════════════
+function startQuiz(){
+  const n = parseInt(document.getElementById('qCount').value);
+  state.totalQ = n;
+  state.correct = 0; state.wrong = 0; state.skipped = 0;
+  state.currentIdx = 0; state.answers = [];
+  state.startTime = Date.now();
+
+  // Select questions
+  let pool = [...QUESTIONS];
+  if(state.mode === 'random'){
+    pool.sort(()=>Math.random()-0.5);
+    state.questions = pool.slice(0, n);
+  } else {
+    state.questions = pool.slice(0, n);
+  }
+
+  // Global timer
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(updateGlobalTimer, 1000);
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════════════════
+// GLOBAL TIMER
+// ══════════════════════════════════════════════════════
+function updateGlobalTimer(){
+  const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const m = Math.floor(elapsed/60).toString().padStart(2,'0');
+  const s = (elapsed%60).toString().padStart(2,'0');
+  if(state.mode !== 'timed'){
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// PER-QUESTION TIMER (timed mode)
+// ══════════════════════════════════════════════════════
+function startQTimer(){
+  clearInterval(state.qTimerInterval);
+  state.qTimeLeft = 60;
+  const timerEl = document.getElementById('timer');
+  const dispEl = document.getElementById('timerDisplay');
+  timerEl.classList.remove('warning');
+  dispEl.textContent = '01:00';
+  state.qTimerInterval = setInterval(()=>{
+    state.qTimeLeft--;
+    const m = Math.floor(state.qTimeLeft/60).toString().padStart(2,'0');
+    const s = (state.qTimeLeft%60).toString().padStart(2,'0');
+    dispEl.textContent = `${m}:${s}`;
+    if(state.qTimeLeft <= 10) timerEl.classList.add('warning');
+    if(state.qTimeLeft <= 0){
+      clearInterval(state.qTimerInterval);
+      if(!state.answered) autoSkip();
+    }
+  }, 1000);
+}
+
+function autoSkip(){
+  state.answers.push({q: state.currentIdx, userAns:-1, correct: state.questions[state.currentIdx].ans, skipped:true});
+  state.skipped++;
+  state.currentIdx++;
+  if(state.currentIdx >= state.questions.length){ endQuiz(); return; }
+  state.answered = false;
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════════════════
+function renderQuestion(){
+  state.answered = false;
+  const q = state.questions[state.currentIdx];
+  const total = state.questions.length;
+
+  document.getElementById('qNum').textContent = `Q · ${String(state.currentIdx+1).padStart(3,'0')}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qCurrent').textContent = state.currentIdx + 1;
+  document.getElementById('qTotal').textContent = total;
+  document.getElementById('liveCorrect').textContent = state.correct;
+  document.getElementById('liveWrong').textContent = state.wrong;
+
+  // Progress
+  const pct = (state.currentIdx / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  // Options
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i)=>{
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.setAttribute('data-idx', i);
+    div.innerHTML = `
+      <div class="option-letter">${letters[i]}</div>
+      <div class="option-text">${opt}</div>
+      <div class="option-icon"></div>`;
+    div.addEventListener('click', ()=>selectAnswer(i));
+    container.appendChild(div);
+  });
+
+  // Reset feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  document.getElementById('btnNext').classList.remove('show');
+
+  // Q timer
+  if(state.mode === 'timed') startQTimer();
+
+  // Animate card
+  const card = document.getElementById('qCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'cardIn 0.4s ease both';
+}
+
+// ══════════════════════════════════════════════════════
+// SELECT ANSWER
+// ══════════════════════════════════════════════════════
+function selectAnswer(idx){
+  if(state.answered) return;
+  state.answered = true;
+  clearInterval(state.qTimerInterval);
+
+  const q = state.questions[state.currentIdx];
+  const isCorrect = idx === q.ans;
+  const options = document.querySelectorAll('.option');
+
+  // Mark options
+  options.forEach((opt, i)=>{
+    opt.classList.add('disabled');
+    if(i === q.ans){
+      opt.classList.add('correct');
+      opt.querySelector('.option-icon').textContent = '✅';
+    }
+    if(i === idx && !isCorrect){
+      opt.classList.add('wrong');
+      opt.querySelector('.option-icon').textContent = '❌';
+    }
+  });
+
+  // Update score
+  if(isCorrect){ state.correct++; } else { state.wrong++; }
+  document.getElementById('liveCorrect').textContent = state.correct;
+  document.getElementById('liveWrong').textContent = state.wrong;
+
+  // Record answer
+  state.answers.push({
+    q: state.currentIdx,
+    userAns: idx,
+    correct: q.ans,
+    isCorrect: isCorrect,
+    skipped: false
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedbackBox');
+  const fbIcon = document.getElementById('feedbackIcon');
+  const fbMsg = document.getElementById('feedbackMsg');
+  const fbExp = document.getElementById('feedbackExplain');
+
+  if(isCorrect){
+    fb.className = 'feedback correct-fb show';
+    fbIcon.textContent = '✅';
+    fbMsg.textContent = 'Correct! Neural pathway reinforced.';
+    fbExp.textContent = q.exp;
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    fbIcon.textContent = '❌';
+    fbMsg.textContent = `Incorrect. Correct answer: ${['A','B','C','D'][q.ans]}. ${q.opts[q.ans]}`;
+    fbExp.textContent = q.exp;
+  }
+
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ══════════════════════════════════════════════════════
+// SKIP
+// ══════════════════════════════════════════════════════
+function skipQuestion(){
+  if(state.answered) return nextQuestion();
+  clearInterval(state.qTimerInterval);
+  state.answers.push({
+    q: state.currentIdx,
+    userAns: -1,
+    correct: state.questions[state.currentIdx].ans,
+    skipped: true
+  });
+  state.skipped++;
+  state.currentIdx++;
+  if(state.currentIdx >= state.questions.length){ endQuiz(); return; }
+  state.answered = false;
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════════════════
+// NEXT QUESTION
+// ══════════════════════════════════════════════════════
+function nextQuestion(){
+  state.currentIdx++;
+  if(state.currentIdx >= state.questions.length){ endQuiz(); return; }
+  state.answered = false;
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════════════════
+// END QUIZ
+// ══════════════════════════════════════════════════════
+function endQuiz(){
+  clearInterval(state.timerInterval);
+  clearInterval(state.qTimerInterval);
+  const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const total = state.questions.length;
+  const pct = Math.round((state.correct / total) * 100);
+
+  // Update results
+  const m = Math.floor(elapsed/60), s = elapsed%60;
+  document.getElementById('resCorrect').textContent = state.correct;
+  document.getElementById('resWrong').textContent = state.wrong;
+  document.getElementById('resTime').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  document.getElementById('resScore').textContent = pct;
+  document.getElementById('scorePct').textContent = pct + '%';
+
+  // Grade
+  let grade, msg, color;
+  if(pct >= 90){grade='S RANK 🏆';msg='Outstanding! You are a BEE Neural Champion!';color='var(--c-gold)';}
+  else if(pct >= 80){grade='A RANK ⭐';msg='Excellent! Strong command on fundamentals!';color='var(--c-cyan)';}
+  else if(pct >= 70){grade='B RANK 🎯';msg='Good performance! Review weak areas.';color='var(--c-green)';}
+  else if(pct >= 60){grade='C RANK 📚';msg='Average. Focus more on practice.';color='var(--c-gold)';}
+  else if(pct >= 40){grade='D RANK ⚡';msg='Keep trying! Revise concepts carefully.';color='var(--c-pink)';}
+  else{grade='F RANK 🔧';msg='Recalibrate! Study required before next attempt.';color='var(--c-pink)';}
+
+  document.getElementById('gradeText').textContent = grade;
+  document.getElementById('gradeText').style.color = color;
+  document.getElementById('gradeMsg').textContent = msg;
+  document.getElementById('resultsSub').textContent = `Completed ${total} questions in ${m}m ${s}s`;
+
+  showScreen('results');
+
+  // Animate circle
+  setTimeout(()=>{
+    const circ = document.getElementById('scoreCircle');
+    const circumference = 2 * Math.PI * 80;
+    const offset = circumference * (1 - pct/100);
+    circ.style.strokeDashoffset = offset;
+  }, 300);
+}
+
+// ══════════════════════════════════════════════════════
+// REVIEW
+// ══════════════════════════════════════════════════════
+function showReview(){
+  const letters = ['A','B','C','D'];
+  const container = document.getElementById('reviewContent');
+  container.innerHTML = '';
+
+  state.answers.forEach((ans, i)=>{
+    const q = state.questions[ans.q];
+    const div = document.createElement('div');
+    div.className = `review-item ${ans.skipped ? '' : (ans.isCorrect ? 'ri-correct' : 'ri-wrong')}`;
+
+    let ansHTML = '';
+    if(ans.skipped){
+      ansHTML = `<span class="review-tag your-ans-wrong">Skipped</span>`;
+    } else {
+      ansHTML = `<span class="review-tag ${ans.isCorrect ? 'your-ans-correct' : 'your-ans-wrong'}">Your: ${letters[ans.userAns]}. ${q.opts[ans.userAns]}</span>`;
+    }
+    if(!ans.isCorrect || ans.skipped){
+      ansHTML += `<span class="review-tag correct-ans">✓ ${letters[ans.correct]}. ${q.opts[ans.correct]}</span>`;
+    }
+
+    div.innerHTML = `
+      <div class="review-num">Q${i+1}</div>
+      <div class="review-q">${q.q} <span class="review-status">${ans.skipped ? '⬜' : (ans.isCorrect ? '✅' : '❌')}</span></div>
+      <div class="review-ans">${ansHTML}</div>`;
+    container.appendChild(div);
+  });
+
+  document.getElementById('reviewModal').classList.add('open');
+}
+
+function closeReview(){
+  document.getElementById('reviewModal').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════
+// RESTART
+// ══════════════════════════════════════════════════════
+function restartQuiz(){
+  clearInterval(state.timerInterval);
+  clearInterval(state.qTimerInterval);
+  showScreen('home');
+}
+
+// Close modal on overlay click
+document.getElementById('reviewModal').addEventListener('click', function(e){
+  if(e.target === this) closeReview();
+});
+</script>
+</body>
+</html>
